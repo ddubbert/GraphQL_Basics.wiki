@@ -33,7 +33,7 @@ Query- und Mutation-Resolver sind, wie der jeweilige Typ, einem Query- / Mutatio
 * context: Beinhaltet geteilten internen state, welcher in jedem Resolver erreichbar ist (und beim Start des Servers festgesetzt wurde).
 * info: Beinhaltet genaue Informationen über die Anfrage und dessen momentanen Status. (Welche Attribute wurden angefragt? Auf welcher Verschachtelungsebene befinde ich mich? etc.)
 
-```graphql
+```javascript
 Query {
   QueryName: (parent, args, context, info) => {
     // 1. Benötigte Argumente und andere Informationen aus den Übergabeparametern ermitteln
