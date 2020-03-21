@@ -11,7 +11,7 @@ Queries und Mutations gehören zu den Root-Typen des Typsystems von GraphQL und 
 ### Typdefinition:
 Bei der Typdefinition ist darauf zu achten, dass Queries und Mutations als eigenständige Typen gelten, deren Attribute die eigentlichen Anfragen darstellen.
 
-```javascript
+```graphql
 type Query {
   QueryName(ParameterName: ParameterTyp) : RueckgabeTyp
 
@@ -33,7 +33,7 @@ Query- und Mutation-Resolver sind, wie der jeweilige Typ, einem Query- / Mutatio
 * context: Beinhaltet geteilten internen state, welcher in jedem Resolver erreichbar ist (und beim Start des Servers festgesetzt wurde).
 * info: Beinhaltet genaue Informationen über die Anfrage und dessen momentanen Status. (Welche Attribute wurden angefragt? Auf welcher Verschachtelungsebene befinde ich mich? etc.)
 
-```javascript
+```graphql
 Query {
   QueryName: (parent, args, context, info) => {
     // 1. Benötigte Argumente und andere Informationen aus den Übergabeparametern ermitteln
@@ -62,7 +62,7 @@ Wie in Java oder anderen objektorientierten Sprachen finden sich auch bei GraphQ
 Es können zudem eigene Scalar-Types definiert werden, hierbei ist jedoch anzugeben wie diese serialisiert und deserialisiert werden.
 
 ### Typdefinition:
-```javascript
+```graphql
   scalar DateTime
 ```
 
@@ -123,7 +123,7 @@ Object-Types sind Repräsentationen der Entitäten einer Schnittstelle / eines S
 ### Typdefinition:
 Der Aufbau eines Object-Types im Schema ähnelt dem eines JSON-Objektes, nur dass dem Objektnamen das Schlagwort "type" vorausgestellt ist und den Keys keine direkten Ausprägungen, sondern lediglich Typen zugeordnet werden.
 
-```javascript
+```graphql
 type Product {
   id: ID!
   title: String!
@@ -153,7 +153,7 @@ Quelle: [Einführung in GraphQL - JAXEnter](https://jaxenter.de/einfuehrung-in-g
 ### Resolver:
 Für jeden Object-Type kann ein eigenes Resolver-Objekt implementiert werden. Dies ist jedoch nur notwendig, wenn die Objektstruktur der Rückgabe einer Query / Mutation von der des korrespondierenden Typen (aus dem Schema) variiert. Beinhaltet die Rückgabe einer Query / Mutation für den Typen "Customer" (siehe oberes Beispiel) als ratings lediglich ein Array von Referenzen zu den eigentlichen Objekten, so wird für dieses Attribut ein eigener Resolver benötigt, welcher die Referenzen auflöst und die vollständigen Objekte ergänzt. Hierzu kann er über das parent Objekt auf die Ausgabe der zuvor durchlaufenen Query zugreifen. Diese Auflösung könnte auch in dem jeweiligen Query- / Mutation-Resolver vorgenommen werden, jedoch werden Resolver für Object-Types immer aufgerufen wenn dieser Typ angefragt wird, sodass eine automatische Wiederverwendung gegeben ist und Redundanzen im Code vermieden werden. Auch diese Resolver erhalten die Parameter: parent, args, context und info.
 
-```javascript
+```jsonc
 /** Datenstruktur des Customers in der Datenbank
  * {
  *   id: "sjhd23oah",
@@ -184,7 +184,7 @@ Input-Types sind ähnlich den Object-Types, nur dass diese als Übergabeparamete
 ### Typdefinition:
 Vor dem Typ-Namen wird hierbei das Schlagwort "input" genutzt.
 
-```javascript
+```graphql
 """ Ohne input type """
 type Mutation {
   rateProduct(productId: ID!, customerId: ID!, score: Int!, comment: String!) : Rating!
@@ -212,7 +212,7 @@ Da Input-Types Eingaben des Nutzers repräsentieren, wird für sie kein Resolver
 ### Typdefinition:
 Die Ausprägungen werden per Konvention groß geschrieben.
 
-```javascript
+```graphql
 enum Day {
   MONDAY
   TUESDAY
@@ -245,7 +245,7 @@ Auch in GraphQL gibt es abstrakte Datentypen, hier Interfaces und Union Types. I
 ### Typdefinition:
 Sub-Typen eines Interfaces müssen die geteilten Attribute jeweils redundant noch einmal selber definieren, können jedoch noch eigene Attribute ergänzen.
 
-```javascript
+```graphql
 """ Interfaces """
 interface User {
   id: ID!
@@ -319,7 +319,7 @@ Im working draft der GraphQL-Spezifikation werden bereits drei Directives genann
 
 ### Typdefinition:
 Die Definition eines Directives hat folgende Form:
-```javascript
+```graphql
   directive @directiveName(
     argument1: argumentType
     argument2: argumentType
@@ -329,7 +329,7 @@ Die Definition eines Directives hat folgende Form:
 Zu jedem Directive muss ein eigener Name, sowie zulässige Locations angegeben werden. Die Angabe von Argumenten ist optional und muss stets aus dem Kontext des Directives erschlossen werden.
 
 Das zuvor genannte @deprecated-Directive ist beispielsweise wie folgt definiert:
-```javascript
+```graphql
 directive @date(
   format: String
 ) on FIELD_DEFINITION
@@ -337,7 +337,7 @@ directive @date(
 
 Anschließend kann dieses Directive für Feld-Definitionen verwendet werden. In diesem Fall ist es bei der Objekt-Definition hinter dem Typen des Feldes anzuordnen.
 
-```javascript
+```graphql
 scalar Date
 
 type Query {
@@ -394,7 +394,7 @@ const schema = makeExecutableSchema({
 
 Nun wäre es jedoch praktisch, diese Angabe eines Formats dem Client zu überlassen, was jedoch ein Query Directive verlangen würde. Als Ausweg kann hier jedoch auch durch ein Schema Directives das jeweilige Feld mit eigenen Argumenten angereichert werden, sodass diese vom Client nicht als Directive-Argumente, sondern als normale Feld-Argumente eingegeben werden müssen. Dies würde im Falle des @date-Directives wie folgt aussehen:
 
-```javascript
+```graphql
 directive @date(
   defaultFormat: String = "mmmm d, yyyy"
 ) on FIELD_DEFINITION
@@ -442,7 +442,7 @@ const schema = makeExecutableSchema({
 ```
 
 Ein Aufruf der Query könnte nun wie folgt aussehen:
-```javascript
+```graphql
 query {
   today(format: "d mmm yyyy")
 }
@@ -456,7 +456,7 @@ In den meisten Architekturen wird eine asynchrone Möglichkeit benötigt, den Cl
 ### Typdefinition:
 Die Definition einer Subscription ist sehr ähnlich zu der einer Query oder Mutation.
 
-```javascript
+```graphql
 type Subscription {
   productAdded : Product!
   productAddedForProducer(producerId: ID!) : Product!
@@ -540,7 +540,7 @@ Solche Aufrufe können anonym sein, aber auch intern benannt werden. Die Benennu
 
 Folgende Beispiele arbeiten mit diesem Typ-System:
 
-```javascript
+```graphql
 type Query {
   getProducers(producerId: ID) : [Producer!]
 }
@@ -563,7 +563,7 @@ type Product {
 ### Anonymer Aufruf:
 Alle Produzenten und von jedem Produzenten die ID, den Benutzernamen und die Produkte Anfragen. Da die Produkte ein verschachteltes Attribut darstellen, werden hier wiederum die ID und der Name / Titel angefragt.
 
-```javascript
+```graphql
 {
   getProducers {
     id
@@ -579,7 +579,7 @@ Alle Produzenten und von jedem Produzenten die ID, den Benutzernamen und die Pro
 ### Benannter Aufruf:
 Es werden die selben Attribute wie in dem anonymen Aufruf angefragt. Dieser Aufruf wurde von dem Client jedoch (intern) benannt um so eine Wiedererkennung im Client-Code zu gewährleisten und mehrere Aufrufe voneinander unterscheiden zu können (die Benennung sollte immer genutzt werden). Hierdurch muss der Aufruf zusätzlich mit dem jeweiligen Typen gekennzeichnet werden, in diesem Falle "query".
 
-```javascript
+```graphql
 query alleProduzenten {
   getProducers {
     id
@@ -595,7 +595,7 @@ query alleProduzenten {
 ### Benannter Aufruf mit Parametern:
 In diesem Aufruf werden Übergabeparameter genutzt, um einen speziellen Produzenten zu erhalten. Solche Parameter können serverseitig auch für Attribute angeboten werden (siehe Typ-Definition), sodass hier die Produkte eines Produzenten weiterhin nach Namen gefiltert werden.
 
-```javascript
+```graphql
 query alleProduzenten {
   getProducers(producerId: "aosdha23") {
     id
@@ -614,7 +614,7 @@ query alleProduzenten {
 ## Variables
 Im Produktiv-Code werden solche Aufrufe meist wiederverwendet, jedoch bei jeder Verwendung variierende Parameter benötigt. Hierzu können Variablen genutzt, welche als Platzhalter in dem Aufruf definiert und bei der Verwendung gefüllt werden. Hierzu ist die Benennung eines Aufrufs verpflichtend. Die Variablen werden dem benannten Aufruf als Parameter übergeben und können anschließend in diesem verwendet werden.
 
-```javascript
+```graphql
 query alleProduzenten($producerId: ID!, $productName: String!) {
   getProducers(producerId: $producerId) {
     id
@@ -643,7 +643,7 @@ Variablen werden mit einem $-Zeichen gekennzeichnet und für sie muss immer ein 
 Meist werden Entitäten in unterschiedlichen Aufrufen angefragt. So können Produkte beispielsweise über den jeweiligen Produzenten, aber auch durch eine eigene Produkt-Query erreicht werden. Damit nicht in jeder Query wieder die selben Attribute für eine Entität geschrieben werden müssen, können diese in ein Fragment zusammengefasst und in den unterschiedlichen Queries nun lediglich dieses Fragment referenziert werden.
 
 Ohne Fragmente:
-```javascript
+```graphql
 query alleProduzenten {
   getProducers {
     id
@@ -668,7 +668,7 @@ query alleProdukte {
 ```
 
 Mit Fragmenten:
-```javascript
+```graphql
 fragment ProductFragment on Product {
   id
   title
@@ -701,7 +701,7 @@ Fragmente werden (wie in dem Beispiel) stets für einen Typen definiert und bena
 # Inline-Fragments
 Das Typen-System einer GraphQL-Schnittstelle kann Interfaces und Union-Types beinhalten. Angenommen wir haben folgendes Interface:
 
-```javascript
+```graphql
 interface User {
   id: ID!
   name: String!
@@ -722,7 +722,7 @@ type Consumer implements User{
 
 Gibt nun eine Query eine Entität vom Typ "User" zurück, so kann dies ein Producer oder Consumer sein, welche beide teils gleiche aber auch unterschiedliche Attribute aufweisen. Hier kann es als Client nützlich sein diese Typen zu unterscheiden und die entsprechenden Attribute anzufragen. Hierzu sind Inline-Fragments zuständig. Mit diesen kann gesagt werden: "Im Falle eines Produzenten will ich diese Attribute, im Falle eines Konsumenten jene".
 
-```javascript
+```graphql
 query alleUser {
   getUsers {
     id
@@ -772,7 +772,7 @@ Response Body: {
 # Subscriptions nutzen
 Ein Subscription-Aufruf ist identisch zu dem einer Query oder Mutation:
 
-```javascript
+```graphql
 subscription productSubscription {
   productAdded {
     id
@@ -849,7 +849,7 @@ Zur Erläuterung wird jeweils das selbe Beispiel umgesetzt, welches wie folgt au
 * Es werden zwei Mikroservices und ein Gateway erstellt.
 * Der erste Mikroservices verwaltet Nutzer und der zweite Mikroservice Produkte.
 * Das vollständige Typensystem des Gateways soll zum Schluss folgende Typen beinhalten:
-```javascript
+```graphql
 type Query {
   getUsers: [User!]
   getUser(name: String!): User
@@ -935,7 +935,7 @@ Die vollständigen Code-Beispiele können in [diesem GitHub-Repo](https://github
 ### Aufbau der Services
 In jedem Service werden lediglich die Typen definiert, welche im direkten Zusammenhang mit der Thematik des Services stehen. Im User-Service werden dementsprechend alle User spezifischen Typen definiert, jedoch noch keine Produkte referenziert (da dieser Service nicht für Produkte zuständig ist). Das Typensystem dieses Services sieht somit wie folgt aus:
 
-```javascript
+```graphql
 type Query {
   getUsers: [User!]
   getUser(name: String!): User
@@ -984,7 +984,7 @@ enum UserType {
 
 Auch wenn ein Produzent natürlich Produkte anbieten wird, so werden diese im Produkt-Service definiert und der Zusammenhang zwischen Usern und Produkten erst im Gateway ergänzt. Das Typensystem des Produkt-Services ist nun wie folgt aufgebaut:
 
-```javascript
+```graphql
 type Query {
   getProductsOfProducer(producerId: ID!): [Product!]
   getProductsBoughtBy(userId: ID!): [Product!]
@@ -1105,7 +1105,7 @@ Auf diese Weise werden nun die Schnittstellen der Services vollständig über da
 ### Gateway: Extensions
 Im Gateway können die Typen der unterschiedlichen Services nun auch mit dem "extend"-Schlagwort erweitert werden. Auf diese Weise sind nun die benötigten Verbindungen zwischen Typen unterschiedlicher Services einzubinden. Hierzu muss nun zuerst eine weitere Typ-Definition im Gateway erstellt werden.
 
-```javascript
+```graphql
 // extendTypes.graphql
 
 extend type Consumer {
@@ -1288,7 +1288,7 @@ Die vollständigen Code-Beispiele können in [diesem GitHub-Repo](https://github
 ### Service: Keys
 Mit Federation wurde das Key-Directive hinzugefügt, welches eine Entität / einen Typen für andere Services erreichbar macht.
 
-```javascript
+```graphql
 interface User @key(fields: "id") {
     id: ID!
     member_since: DateTime!
@@ -1301,7 +1301,7 @@ interface User @key(fields: "id") {
 
 In diesem Beispiel wurde das Interface User des User-Services auch für andere Services sichtbar gemacht. Um diesen zu erreichen muss der andere Service lediglich dessen id-Attribut kennen. Solche Keys müssen immer Einzigartig sein. Es können pro Entität auch mehrere Keys angegeben werden. Im folgenden Beispiel ist ein User auch über dessen einzigartiges username-Feld suchbar:
 
-```javascript
+```graphql
 interface User @key(fields: "id") @key(fields: "username"){
     id: ID!
     member_since: DateTime!
@@ -1314,7 +1314,7 @@ interface User @key(fields: "id") @key(fields: "username"){
 
 Keys können auch komponiert werden und auf verschachtelte Attribute zugreifen. In dem folgenden Beispiel (entnommen aus den [Apollo-Docs](https://www.apollographql.com/docs/apollo-server/federation/advanced-features/)), ist ein User nur innerhalb seiner Organisation einzigartig, sodass dessen id, zusammen mit der id der Organisation den Key ergeben:
 
-```javascript
+```graphql
 type User @key(fields: "id organization { id }") {
   id: ID!
   organization: Organization!
@@ -1339,7 +1339,7 @@ Der Resolver erhält ein Referenz-Objekt, in welchem sich das als Key ausgewähl
 ### Service: Typen referenzieren
 Um externe Typen anderer Services referenzieren zu können, muss ein Service zunächst eine eigene Repräsentation dieses Typen erstellen, auch Stub-Type genannt. Hierbei muss jedoch nur das als Key ausgewählte Attribut angegeben werden. Wichtig ist zudem, dass die Signatur des Typen mit dem extends-Symbol und einem Key-Directive versehen wird. In diesem Key-Directive muss der Key des Typen angegeben werden, welcher durch den Service angeboten wird (nicht alle möglichen Keys).
 
-```javascript
+```graphql
 // Product-Service
 type Product @key(fields: "id") @key(fields: "name"){
     id: ID!
@@ -1374,7 +1374,7 @@ Consumer: {
 ### Service: Typen erweitern
 Mithilfe der Stub-Types können externe Typen auch erweitert werden. Hierzu muss ein Service diesen Stub-Typen um weitere Felder ergänzen, ohne diese mit dem @external-Directive zu versehen. So ist bekannt, dass diese Felder nicht zu dem Originaltypen gehören und lediglich von dem Service, in welchem sie definiert wurden, angeboten werden. Im folgenden Beispiel ergänzt der Produkt-Service den Produzenten, welcher vom User-Service definiert wurde, um das Feld products, welches die angebotenen Produkte dieses Produzenten darstellen soll.
 
-```javascript
+```graphql
 // User-Service types
 type Producer implements User @key(fields: "id") {
     id: ID!
@@ -1413,7 +1413,7 @@ Neben den @key- und @external-Directives wurden mit Federation noch zwei weitere
 
 Das @requires-Directive kann genutzt werden, wenn ein Typ erweitert werden soll, hierfür jedoch weitere Felder abseits der Keys benötigt werden. Im folgenden Beispiel werden die Namen der Produkte zusätzlich mit dem Namen des Produzenten angereichert. Hierfür wird jedoch neben der Id des Produzenten auch sein Name benötigt, welcher nun im @requires-Directive angegeben wird. Zusätzlich muss nun der Stub-Type um das username-Feld mit dem @external-Directive ergänzt werden.
 
-```javscript
+```graphql
 // Product-Service types
 extend type Producer @key(fields: "id") {
   id: ID! @external
@@ -1433,7 +1433,7 @@ Producer: {
 
 Das @provides-Directive dient der Reduzierung von unnötiger Kommunikation zwischen Services. Kann ein Service bereits Felder eines referenzierten Typen ausliefern, so kann er diese mit dem @provides-Feld kennzeichnen. Bei einer Anfrage werden nun unnötige Anfragen für diese Felder vermieden und stattdessen die Daten des Services genutzt. Hätte das Produkt beispielsweise eine Referenz des Produzenten und der Produkt-Service zu jedem Produkt den Produzenten-Namen, sowie das Key-Feld id, so könnte dies mithilfe des @provides-Directives wie folgt aussehen:
 
-```javascript
+```graphql
 // Product-Service types
 type Product @key(fields: "id"){
     id: ID!
